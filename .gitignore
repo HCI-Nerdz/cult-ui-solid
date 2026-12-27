@@ -1,0 +1,10 @@
+*
+!.gitignore
+!LICENSE.md
+!README.md
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!registry.json
+!src/
+!src/**

@@ -1,0 +1,45 @@
+{
+  "name": "@hci-nerdz/cult-ui-solid",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Faithful SolidJS 2.0 + Kobalte + Tailwind CSS v4 port of Cult UI (nolly-studio/cult-ui) — tactile, animated components for design engineers.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HCI-Nerdz/cult-ui-solid.git"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/cult-ui.css",
+    "./lib/utils": "./src/lib/utils.ts",
+    "./ui/*": "./src/ui/*.tsx"
+  },
+  "files": [
+    "src",
+    "registry.json",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@kobalte/core": "^2.0.0",
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.5.0"
+  },
+  "devDependencies": {
+    "@kobalte/core": "^2.1.2",
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6",
+    "typescript": "^6.0.2"
+  }
+}

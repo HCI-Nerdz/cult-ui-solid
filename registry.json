@@ -1,0 +1,26 @@
+{
+  "name": "@hci-nerdz/cult-ui-solid",
+  "upstream": "https://github.com/nolly-studio/cult-ui",
+  "license": "MIT",
+  "framework": "solid-js@2",
+  "components": [
+    "texture-card",
+    "texture-button",
+    "minimal-card",
+    "shift-card",
+    "direction-aware-tabs",
+    "expandable",
+    "gradient-heading",
+    "neumorph-eyebrow",
+    "bg-animate-button",
+    "border-beam-card",
+    "halo-badge",
+    "halo-segmented",
+    "halo-progress",
+    "halo-switch",
+    "rolling-number",
+    "copy-button",
+    "code-block",
+    "stripe-bg-guides"
+  ]
+}
