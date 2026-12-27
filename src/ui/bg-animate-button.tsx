@@ -2,7 +2,7 @@ import type { JSX, ValidComponent } from "@solidjs/web";
 import { omit } from "solid-js";
 import * as ButtonPrimitive from "@kobalte/core/button";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export type BgAnimateButtonProps<T extends ValidComponent = "button"> =
   ButtonPrimitive.ButtonRootProps<T> & {

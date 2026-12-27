@@ -1,6 +1,6 @@
 import { createSignal, For, onSettled } from "solid-js";
 import * as ToggleGroup from "@kobalte/core/toggle-group";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export interface HaloSegmentedItem {
   value: string;

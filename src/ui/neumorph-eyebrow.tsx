@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export const eyebrowVariants = cva(
   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.1em] transition-colors",

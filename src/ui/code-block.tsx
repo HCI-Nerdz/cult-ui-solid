@@ -1,6 +1,6 @@
 import { createSignal, For } from "solid-js";
-import { cn } from "~/lib/utils";
-import { CopyButton } from "~/ui/copy-button";
+import { cn } from "../lib/utils";
+import { CopyButton } from "./copy-button";
 
 export interface CodeTab {
   label: string;

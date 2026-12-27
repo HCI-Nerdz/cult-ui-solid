@@ -1,5 +1,5 @@
 import * as Switch from "@kobalte/core/switch";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export interface HaloSwitchProps {
   label: string;

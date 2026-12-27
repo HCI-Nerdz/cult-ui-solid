@@ -1,4 +1,4 @@
-export { cn } from "~/lib/utils";
+export { cn } from "./lib/utils";
 
 export {
   TextureCard,
@@ -10,14 +10,14 @@ export {
   TextureCardFooter,
   TextureSeparator,
   type TextureCardProps,
-} from "~/ui/texture-card";
+} from "./ui/texture-card";
 
 export {
   TextureButton,
   buttonVariantsOuter,
   innerDivVariants,
   type TextureButtonProps,
-} from "~/ui/texture-button";
+} from "./ui/texture-button";
 
 export {
   MinimalCard,
@@ -26,20 +26,20 @@ export {
   MinimalCardDescription,
   MinimalCardContent,
   MinimalCardFooter,
-} from "~/ui/minimal-card";
+} from "./ui/minimal-card";
 
 export {
   ShiftCard,
   ShiftCardHeader,
   ShiftCardContent,
   type ShiftCardProps,
-} from "~/ui/shift-card";
+} from "./ui/shift-card";
 
 export {
   DirectionAwareTabs,
   type DirectionAwareTabsProps,
   type Tab,
-} from "~/ui/direction-aware-tabs";
+} from "./ui/direction-aware-tabs";
 
 export {
   Expandable,
@@ -51,68 +51,68 @@ export {
   ExpandableContent,
   useExpandable,
   type ExpandableProps,
-} from "~/ui/expandable";
+} from "./ui/expandable";
 
 export {
   GradientHeading,
   headingVariants,
   type GradientHeadingProps,
-} from "~/ui/gradient-heading";
+} from "./ui/gradient-heading";
 
 export {
   NeumorphEyebrow,
   eyebrowVariants,
   type NeumorphEyebrowProps,
-} from "~/ui/neumorph-eyebrow";
+} from "./ui/neumorph-eyebrow";
 
 export {
   BgAnimateButton,
   type BgAnimateButtonProps,
-} from "~/ui/bg-animate-button";
+} from "./ui/bg-animate-button";
 
 export {
   BorderBeamCard,
   type BorderBeamCardProps,
-} from "~/ui/border-beam-card";
+} from "./ui/border-beam-card";
 
 export {
   HaloBadge,
   type HaloBadgeProps,
-} from "~/ui/halo-badge";
+} from "./ui/halo-badge";
 
 export {
   HaloSegmented,
   type HaloSegmentedItem,
   type HaloSegmentedProps,
-} from "~/ui/halo-segmented";
+} from "./ui/halo-segmented";
 
 export {
   HaloProgress,
   type HaloProgressProps,
-} from "~/ui/halo-progress";
+} from "./ui/halo-progress";
 
 export {
   HaloSwitch,
   type HaloSwitchProps,
-} from "~/ui/halo-switch";
+} from "./ui/halo-switch";
 
 export {
   RollingNumber,
   type RollingNumberProps,
-} from "~/ui/rolling-number";
+} from "./ui/rolling-number";
 
 export {
   CopyButton,
   type CopyButtonProps,
-} from "~/ui/copy-button";
+} from "./ui/copy-button";
 
 export {
   CodeBlock,
   type CodeTab,
   type CodeBlockProps,
-} from "~/ui/code-block";
+} from "./ui/code-block";
 
 export {
   StripeBgGuides,
   type StripeBgGuidesProps,
-} from "~/ui/stripe-bg-guides";
+} from "./ui/stripe-bg-guides";

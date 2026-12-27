@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export interface Tab {
   id: number;

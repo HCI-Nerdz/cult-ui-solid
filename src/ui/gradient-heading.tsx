@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export const headingVariants = cva("tracking-[-0.04em] leading-[1.02] pb-1", {
   variants: {

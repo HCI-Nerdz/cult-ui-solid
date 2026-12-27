@@ -1,6 +1,6 @@
 import { createContext, createSignal, Show, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 interface ExpandableCtx {
   isExpanded: () => boolean;

@@ -1,5 +1,5 @@
 import * as Progress from "@kobalte/core/progress";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export interface HaloProgressProps {
   label?: string;

@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
-import { cn } from "~/lib/utils";
+import { cn } from "../lib/utils";
 
 export interface TextureCardProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
