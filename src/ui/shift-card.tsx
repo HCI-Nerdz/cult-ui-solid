@@ -18,8 +18,9 @@ export function ShiftCardContent(props: { isHovered: boolean; class?: string; ch
   return (
     <div
       class={cn(
-        "w-full overflow-hidden transition-[max-height,opacity] duration-300 ease-out motion-reduce:transition-none",
-        props.isHovered ? "max-h-[260px] opacity-100" : "max-h-[54px] opacity-95",
+        "absolute inset-x-0 bottom-0 z-20 rounded-b-2xl border-t border-[hsl(var(--border))]/80 bg-[hsl(var(--card))]/97 px-5 py-4 backdrop-blur-md",
+        "transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none",
+        props.isHovered ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
         props.class,
       )}
     >
@@ -34,9 +35,9 @@ export function ShiftCard(props: ShiftCardProps) {
   return (
     <article
       class={cn(
-        "group relative flex min-h-[268px] flex-col justify-between overflow-hidden rounded-2xl p-5 text-sm",
-        "bg-[hsl(var(--card))] shadow-soft transition-[transform,box-shadow] duration-200 hover:shadow-soft-md",
-        "hover:scale-[1.01] motion-reduce:hover:scale-100",
+        // Strict fixed height — hovering reveals an inner slide-up drawer so card & section never resize
+        "group relative flex h-[252px] flex-col justify-between overflow-hidden rounded-2xl p-5 text-sm sm:h-[264px]",
+        "bg-[hsl(var(--card))] shadow-soft transition-shadow duration-200 hover:shadow-soft-md",
         "focus-within:shadow-soft-md focus-within:ring-2 focus-within:ring-[hsl(var(--ring))]",
         props.class,
       )}
@@ -59,7 +60,14 @@ export function ShiftCard(props: ShiftCardProps) {
         </div>
       </div>
 
-      <div class="my-4 flex flex-1 items-center">{props.middleContent}</div>
+      <div
+        class={cn(
+          "relative z-10 flex flex-1 items-center transition-transform duration-250 ease-out motion-reduce:transition-none",
+          isHovered() ? "-translate-y-6" : "translate-y-0",
+        )}
+      >
+        {props.middleContent}
+      </div>
 
       <ShiftCardContent isHovered={isHovered()}>
         {props.bottomContent}

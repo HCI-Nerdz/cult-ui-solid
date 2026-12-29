@@ -18,17 +18,18 @@ export function BorderBeamCard(props: BorderBeamCardProps) {
   return (
     <div
       class={cn(
-        "relative overflow-hidden rounded-[24px] p-[1.5px] shadow-soft",
-        "bg-[hsl(var(--border))]/70",
+        "relative overflow-hidden rounded-[24px] bg-[hsl(var(--border))]/75 p-[1.5px] shadow-soft",
         props.class,
       )}
     >
+      {/* True perimeter-hugging comet via CSS offset-path (uniform arc along any card ratio) */}
       <div
         aria-hidden="true"
-        class="cult-beam-rotator pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[190%] opacity-60"
+        class="cult-beam-comet pointer-events-none absolute top-0 left-0 h-[36px] w-[144px] opacity-75"
         style={{
-          "--cult-beam-duration": `${props.durationSec ?? 11}s`,
-          background: `conic-gradient(from 0deg, transparent 0deg, transparent 275deg, ${beamColor()} 325deg, transparent 360deg)`,
+          "offset-path": "inset(0 round 24px)",
+          "--cult-beam-duration": `${props.durationSec ?? 9}s`,
+          background: `radial-gradient(ellipse 50% 50% at 72% 50%, color-mix(in srgb, ${beamColor()} 95%, white) 0%, ${beamColor()} 38%, transparent 74%)`,
         }}
       />
       <div

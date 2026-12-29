@@ -127,6 +127,12 @@
   animation: cult-spin-conic var(--cult-beam-duration, 8s) linear infinite;
 }
 
+.cult-beam-comet {
+  offset-rotate: auto;
+  offset-anchor: 50% 50%;
+  animation: cult-border-beam var(--cult-beam-duration, 4.8s) linear infinite;
+}
+
 .cult-halo-blob-a {
   animation: cult-halo-drift-a 6s ease-in-out infinite;
 }
