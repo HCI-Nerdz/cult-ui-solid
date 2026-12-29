@@ -1,5 +1,5 @@
+import { createSignal, omit } from "solid-js";
 import type { JSX, ValidComponent } from "@solidjs/web";
-import { omit } from "solid-js";
 import * as ButtonPrimitive from "@kobalte/core/button";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import { cn } from "../lib/utils";
@@ -13,23 +13,24 @@ export type BorderBeamButtonProps<T extends ValidComponent = "button"> =
     tone?: "signal" | "warm" | "ink";
     size?: "sm" | "default" | "lg";
     durationSec?: number;
-    active?: boolean;
+    active?: () => boolean;
   };
 
 const SIZE_CLASSES: Record<"sm" | "default" | "lg", string> = {
   sm: "min-h-8 px-3.5 py-1.5 text-xs",
-  default: "min-h-10 px-4.5 py-2 text-sm",
+  default: "min-h-10 px-4 py-2 text-sm",
   lg: "min-h-11 px-6 py-2.5 text-sm",
 };
 
 /**
- * Tactile button framed by an organic Google-style perimeter edge light.
- * Mirrors upstream Cult UI's `BorderBeamButton` role while rendering the
- * analytical `OrganicPerimeterBeam` around a concentric rounded shell.
+ * Tactile button framed by a curvature-aware organic perimeter edge light.
+ * Mirrors upstream Cult UI's `BorderBeamButton` role while boosting beam span
+ * and brightness smoothly on hover/focus.
  */
 export function BorderBeamButton<T extends ValidComponent = "button">(
   props: PolymorphicProps<T, BorderBeamButtonProps<T>>,
 ) {
+  const [hovered, setHovered] = createSignal(false);
   const rest = omit(
     props as BorderBeamButtonProps,
     "class",
@@ -52,6 +53,10 @@ export function BorderBeamButton<T extends ValidComponent = "button">(
 
   return (
     <ButtonPrimitive.Root
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
       class={cn(
         "group relative inline-flex cursor-pointer items-stretch overflow-visible rounded-[12px] p-px",
         "bg-[hsl(var(--border))]/75 shadow-soft-sm",
@@ -76,10 +81,11 @@ export function BorderBeamButton<T extends ValidComponent = "button">(
       </span>
       <OrganicPerimeterBeam
         radius={12}
-        durationSec={props.durationSec ?? 5.2}
+        durationSec={props.durationSec ?? 5.6}
         color={beamColor()}
-        strokeWidth={1.65}
+        strokeWidth={1.6}
         inset={0.75}
+        hovered={hovered}
         active={props.active}
         class="z-20"
       />

@@ -1,82 +1,79 @@
 import { createSignal, onSettled } from "solid-js";
+import { subscribeBeam } from "../lib/beam-driver";
 import { cn } from "../lib/utils";
 
 export interface OrganicPerimeterBeamProps {
   /** Corner radius in CSS pixels (clamped to half the shorter box side). */
-  radius: number;
-  /** Nominal orbit duration in seconds. Actual speed breathes organically along edges and bends. */
-  durationSec?: number;
-  /** Primary beam color (CSS color string, e.g. hsl(var(--accent-signal))). */
-  color: string;
-  /** Optional hot central highlight color. */
-  coreColor?: string;
-  /** Base stroke width in CSS pixels. */
-  strokeWidth?: number;
+  radius?: number;
   /** Inset from the host box edges in CSS pixels. */
   inset?: number;
-  /** Toggle beam animation and visibility. */
-  active?: boolean;
+  /** Base stroke width in CSS pixels. */
+  strokeWidth?: number;
+  /** Nominal orbit duration in seconds. Actual speed breathes organically along edges and bends. */
+  durationSec?: number;
+  /** Primary beam color (CSS color string). */
+  color?: string;
+  /** Optional secondary/core highlight color. */
+  secondaryColor?: string;
+  /** Reactive hover accessor for subtle boost on pointer interaction. */
+  hovered?: () => boolean;
+  /** Reactive or static active toggle. */
+  active?: boolean | (() => boolean);
   /** Optional wrapper class. */
   class?: string;
 }
 
-function midEdgeFactor(
-  s: number,
-  P: number,
-  Lx: number,
-  Ly: number,
-  Lc: number,
-): number {
-  const pos = ((s % P) + P) % P;
-  const sideScale = Math.min(1, Math.max(0.28, Ly / Math.max(Lx, 1)));
+let seedCounter = 0;
 
-  // 8 clockwise segments starting from top-edge start (x + r, y):
-  // 0: top straight (Lx)
+function midEdgeFactor(s: number, P: number, Lx: number, Ly: number, Lc: number): number {
+  const pos = ((s % P) + P) % P;
+  const sideScale = Math.min(1, Math.max(0.32, Ly / Math.max(Lx, 1)));
+
+  // 8 clockwise segments starting from top-left tangent (x + r, y):
+  // Top straight
   const b0 = Lx;
   if (pos < b0) {
     const u = b0 > 0 ? pos / b0 : 0.5;
-    return Math.pow(Math.sin(Math.PI * u), 0.8);
+    return Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.78);
   }
-  // 1: top-right corner arc (Lc)
+  // Top-right corner
   const b1 = b0 + Lc;
   if (pos < b1) return 0;
 
-  // 2: right straight (Ly)
+  // Right straight
   const b2 = b1 + Ly;
   if (pos < b2) {
     const u = Ly > 0 ? (pos - b1) / Ly : 0.5;
-    return Math.pow(Math.sin(Math.PI * u) * sideScale, 0.8);
+    return Math.pow(Math.max(0, Math.sin(Math.PI * u) * sideScale), 0.78);
   }
-  // 3: bottom-right corner arc (Lc)
+  // Bottom-right corner
   const b3 = b2 + Lc;
   if (pos < b3) return 0;
 
-  // 4: bottom straight (Lx)
+  // Bottom straight
   const b4 = b3 + Lx;
   if (pos < b4) {
     const u = Lx > 0 ? (pos - b3) / Lx : 0.5;
-    return Math.pow(Math.sin(Math.PI * u), 0.8);
+    return Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.78);
   }
-  // 5: bottom-left corner arc (Lc)
+  // Bottom-left corner
   const b5 = b4 + Lc;
   if (pos < b5) return 0;
 
-  // 6: left straight (Ly)
+  // Left straight
   const b6 = b5 + Ly;
   if (pos < b6) {
     const u = Ly > 0 ? (pos - b5) / Ly : 0.5;
-    return Math.pow(Math.sin(Math.PI * u) * sideScale, 0.8);
+    return Math.pow(Math.max(0, Math.sin(Math.PI * u) * sideScale), 0.78);
   }
-  // 7: top-left corner arc (Lc)
+  // Top-left corner
   return 0;
 }
 
 /**
- * Google-style organic perimeter edge light for rounded buttons and cards.
- * Uses a single SVG rounded-rect perimeter with three concentric dash layers
- * (soft bloom aura, luminous body, hot core) that smoothly expand toward the
- * center of straight edges, contract around rounded corners, and breathe subtly
- * with non-repeating harmonic easing.
+ * Curvature-aware, Google-style organic perimeter edge light for rounded controls & cards.
+ * Driven by a shared RAF scheduler with zero Solid re-renders per frame.
+ * Expands gracefully toward the middle of straight edges and contracts cleanly around corners.
  */
 export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
   let hostRef: HTMLDivElement | undefined;
@@ -84,16 +81,21 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
   let bodyRef: SVGRectElement | undefined;
   let coreRef: SVGRectElement | undefined;
 
+  const seed = (seedCounter++ * 1.61803398875) % (Math.PI * 2);
   const [size, setSize] = createSignal({ w: 0, h: 0 });
 
-  const inset = () => props.inset ?? 0.75;
-  const strokeWidth = () => props.strokeWidth ?? 1.65;
-  const rectW = () => Math.max(0, size().w - inset() * 2);
-  const rectH = () => Math.max(0, size().h - inset() * 2);
-  const clampedR = () => Math.max(0, Math.min(props.radius, rectW() / 2, rectH() / 2));
-  const coreStroke = () =>
-    props.coreColor ?? `color-mix(in srgb, ${props.color} 40%, white)`;
-  const isActive = () => props.active !== false;
+  const radius = () => props.radius ?? 16;
+  const inset = () => props.inset ?? 1;
+  const strokeWidth = () => props.strokeWidth ?? 1.6;
+  const primaryColor = () => props.color ?? "hsl(var(--accent-signal, 186 64% 38%))";
+  const coreColor = () =>
+    props.secondaryColor ?? `color-mix(in srgb, ${primaryColor()} 42%, white)`;
+  const isActive = () =>
+    typeof props.active === "function" ? props.active() : props.active !== false;
+
+  const rectW = () => Math.max(2, size().w - inset() * 2);
+  const rectH = () => Math.max(2, size().h - inset() * 2);
+  const clampedR = () => Math.max(0, Math.min(radius(), rectW() / 2, rectH() / 2));
 
   onSettled(() => {
     if (!hostRef) return;
@@ -103,133 +105,115 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
     let P = 0;
     let Lx = 0;
     let Ly = 0;
-    let Lc = 0;
+    let Lc = 0.001;
     let s = 0;
-    let t = 0;
-    let lastTs = 0;
-    let inView = true;
-    let rafId = 0;
+    let initializedStart = false;
     let disposed = false;
 
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const applyDash = (el: SVGRectElement | undefined, len: number, opacity: number) => {
+      if (!el || P <= 2) return;
+      const clamped = Math.max(1, Math.min(P - 1, len));
+      const start = (((s - clamped / 2) % P) + P) % P;
+      el.setAttribute("stroke-dasharray", `${clamped.toFixed(2)} ${(P - clamped).toFixed(2)}`);
+      el.setAttribute("stroke-dashoffset", `${(-start).toFixed(2)}`);
+      el.style.opacity = Math.max(0, Math.min(1, opacity)).toFixed(3);
+    };
+
+    const paint = (timeSec: number, reduced: boolean) => {
+      if (P <= 2) return;
+      const r = clampedR();
+      const hoverBoost = props.hovered?.() ? 1.16 : 1.0;
+      const hoverOpacityMul = props.hovered?.() ? 1.14 : 1.0;
+
+      if (reduced) {
+        s = Lx > 0 ? Lx * 0.5 : P * 0.25;
+        const staticLen = Math.min(Lx > 0 ? Lx * 0.45 : P * 0.16, P * 0.16);
+        applyDash(auraRef, Math.min(P * 0.52, staticLen * 1.32), 0.34);
+        applyDash(bodyRef, staticLen, 0.82);
+        applyDash(coreRef, Math.max(8, staticLen * 0.44), 0.90);
+        return;
+      }
+
+      const m = midEdgeFactor(s, P, Lx, Ly, Lc);
+      const breath =
+        0.5 + 0.5 * (0.64 * Math.sin(timeSec * 0.91 + seed) + 0.36 * Math.sin(timeSec * 1.49 + seed * 1.7));
+      const minLen = Math.max(12, Math.min(P * 0.05, r * 1.35 + 8));
+      const maxLen = Math.min(P * 0.30, Math.max(Lx, Ly) * 0.66 + minLen);
+      const bodyLen = Math.min(
+        P * 0.45,
+        (minLen + (maxLen - minLen) * m * (0.82 + 0.24 * breath)) * hoverBoost,
+      );
+      const auraLen = Math.min(P * 0.52, bodyLen * 1.32);
+      const coreLen = Math.max(8, bodyLen * 0.44);
+
+      applyDash(auraRef, auraLen, (0.22 + 0.24 * m) * hoverOpacityMul);
+      applyDash(bodyRef, bodyLen, (0.66 + 0.30 * m) * hoverOpacityMul);
+      applyDash(coreRef, coreLen, (0.74 + 0.26 * m) * hoverOpacityMul);
+    };
+
+    const recalcPerimeter = (w: number, h: number) => {
+      const rw = Math.max(2, w - inset() * 2);
+      const rh = Math.max(2, h - inset() * 2);
+      const r = Math.max(0, Math.min(radius(), rw / 2, rh / 2));
+      Lx = Math.max(0, rw - 2 * r);
+      Ly = Math.max(0, rh - 2 * r);
+      let total = 0;
+      try {
+        total = bodyRef?.getTotalLength() ?? 0;
+      } catch {
+        total = 0;
+      }
+      P = total > 4 ? total : 2 * Lx + 2 * Ly + 2 * Math.PI * r;
+      Lc = Math.max(0.001, (P - 2 * Lx - 2 * Ly) / 4);
+      if (!initializedStart) {
+        s = Lx > 0 ? Lx * 0.5 : 0;
+        initializedStart = true;
+      } else if (P > 0) {
+        s = ((s % P) + P) % P;
+      }
+    };
 
     const measure = () => {
       if (!hostRef) return;
-      const rBox = hostRef.getBoundingClientRect();
-      const w = Math.max(0, Math.round(rBox.width * 2) / 2);
-      const h = Math.max(0, Math.round(rBox.height * 2) / 2);
+      const box = hostRef.getBoundingClientRect();
+      const w = Math.max(0, Math.round(box.width * 2) / 2);
+      const h = Math.max(0, Math.round(box.height * 2) / 2);
       if (w === cachedW && h === cachedH) return;
       cachedW = w;
       cachedH = h;
       setSize({ w, h });
-
       queueMicrotask(() => {
-        if (disposed || !bodyRef) return;
-        const rw = Math.max(0, w - inset() * 2);
-        const rh = Math.max(0, h - inset() * 2);
-        const r = Math.max(0, Math.min(props.radius, rw / 2, rh / 2));
-        Lx = Math.max(0, rw - 2 * r);
-        Ly = Math.max(0, rh - 2 * r);
-
-        let total = 0;
-        try {
-          total = bodyRef.getTotalLength();
-        } catch {
-          total = 0;
-        }
-        P = total > 4 ? total : 2 * Lx + 2 * Ly + 2 * Math.PI * r;
-        Lc = Math.max(0, (P - 2 * Lx - 2 * Ly) / 4);
-
-        if (s === 0 && Lx > 0) {
-          // Start gently along the top edge center
-          s = Lx * 0.5;
-        } else if (P > 0) {
-          s = ((s % P) + P) % P;
-        }
-
-        paintAt(s, 0.5);
+        if (disposed) return;
+        recalcPerimeter(w, h);
+        const reduced =
+          typeof window !== "undefined" &&
+          Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+        paint(0, reduced);
       });
-    };
-
-    const applyDash = (
-      el: SVGRectElement | undefined,
-      centerPos: number,
-      rawLen: number,
-      opacity: number,
-    ) => {
-      if (!el || P <= 2) return;
-      const len = Math.max(1, Math.min(P - 1, rawLen));
-      const startPos = (((centerPos - len / 2) % P) + P) % P;
-      el.setAttribute("stroke-dasharray", `${len.toFixed(2)} ${(P - len).toFixed(2)}`);
-      el.setAttribute("stroke-dashoffset", `${(-startPos).toFixed(2)}`);
-      el.setAttribute("opacity", Math.max(0, Math.min(1, opacity)).toFixed(3));
-    };
-
-    const paintAt = (centerPos: number, breath: number) => {
-      if (P <= 2) return;
-      const r = clampedR();
-      const m = reduceMotion ? 0.85 : midEdgeFactor(centerPos, P, Lx, Ly, Lc);
-      const minLen = Math.max(14, Math.min(P * 0.055, r * 1.35 + 10));
-      const maxLen = Math.max(minLen + 4, Math.min(P * 0.30, Math.max(Lx, Ly) * 0.64));
-      const dashLen = minLen + (maxLen - minLen) * m * (0.80 + 0.26 * breath);
-
-      applyDash(auraRef, centerPos, dashLen * 1.24, 0.18 + 0.28 * m);
-      applyDash(bodyRef, centerPos, dashLen, 0.62 + 0.34 * m);
-      applyDash(coreRef, centerPos, dashLen * 0.40, 0.74 + 0.26 * m);
-    };
-
-    const tick = (ts: number) => {
-      if (disposed) return;
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-      lastTs = ts;
-
-      if (isActive() && inView && !document.hidden && P > 2 && !reduceMotion) {
-        t += dt;
-        const durationSec = Math.max(1.2, props.durationSec ?? 6.5);
-        const m = midEdgeFactor(s, P, Lx, Ly, Lc);
-        const breath =
-          0.5 +
-          0.5 * (0.65 * Math.sin(t * 0.93) + 0.35 * Math.sin(t * 1.51 + 1.2));
-        const baseSpeed = P / durationSec;
-        const speedMul = 0.62 + 0.60 * m + 0.14 * Math.sin(t * 1.17 + 0.6);
-        s = (s + baseSpeed * speedMul * dt) % P;
-        paintAt(s, breath);
-      }
-
-      if (!reduceMotion) {
-        rafId = requestAnimationFrame(tick);
-      }
     };
 
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : undefined;
     ro?.observe(hostRef);
 
-    const io =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            (entries) => {
-              inView = entries.some((e) => e.isIntersecting);
-            },
-            { rootMargin: "120px 0px" },
-          )
-        : undefined;
-    io?.observe(hostRef);
-
-    if (reduceMotion) {
-      queueMicrotask(() => paintAt(Lx * 0.5, 0.6));
-    } else {
-      rafId = requestAnimationFrame(tick);
-    }
+    const unsubscribe = subscribeBeam(hostRef, ({ timeSec, dt, reduced }) => {
+      if (disposed || P <= 2) return;
+      if (reduced) {
+        paint(0, true);
+        return;
+      }
+      if (!isActive()) return;
+      const durationSec = Math.max(1.2, props.durationSec ?? 7.5);
+      const m = midEdgeFactor(s, P, Lx, Ly, Lc);
+      const speedMul = 0.62 + 0.56 * m + 0.14 * Math.sin(timeSec * 1.13 + seed * 0.8);
+      s = (s + (P / durationSec) * speedMul * dt) % P;
+      paint(timeSec, false);
+    });
 
     return () => {
       disposed = true;
-      if (rafId) cancelAnimationFrame(rafId);
       ro?.disconnect();
-      io?.disconnect();
+      unsubscribe();
     };
   });
 
@@ -238,9 +222,8 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
       ref={hostRef}
       aria-hidden="true"
       class={cn(
-        "pointer-events-none absolute inset-0 overflow-visible",
+        "pointer-events-none absolute inset-0 overflow-visible transition-opacity duration-300",
         isActive() ? "opacity-100" : "opacity-0",
-        "transition-opacity duration-300",
         props.class,
       )}
     >
@@ -250,7 +233,19 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
           height={size().h}
           viewBox={`0 0 ${size().w} ${size().h}`}
           class="pointer-events-none absolute inset-0 overflow-visible"
+          aria-hidden="true"
         >
+          <rect
+            fill="none"
+            x={inset()}
+            y={inset()}
+            width={rectW()}
+            height={rectH()}
+            rx={clampedR()}
+            ry={clampedR()}
+            stroke="hsl(var(--border) / 0.72)"
+            stroke-width="1"
+          />
           <rect
             ref={auraRef}
             fill="none"
@@ -261,10 +256,9 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
             height={rectH()}
             rx={clampedR()}
             ry={clampedR()}
-            stroke={props.color}
+            stroke={primaryColor()}
             stroke-width={strokeWidth() * 3.1}
-            style={{ filter: "blur(4px)" }}
-            opacity="0"
+            style={{ filter: "blur(4.5px)", opacity: 0 }}
           />
           <rect
             ref={bodyRef}
@@ -276,9 +270,9 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
             height={rectH()}
             rx={clampedR()}
             ry={clampedR()}
-            stroke={props.color}
-            stroke-width={strokeWidth() * 1.25}
-            opacity="0"
+            stroke={primaryColor()}
+            stroke-width={strokeWidth() * 1.28}
+            style={{ opacity: 0 }}
           />
           <rect
             ref={coreRef}
@@ -290,9 +284,9 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
             height={rectH()}
             rx={clampedR()}
             ry={clampedR()}
-            stroke={coreStroke()}
-            stroke-width={strokeWidth() * 0.9}
-            opacity="0"
+            stroke={coreColor()}
+            stroke-width={Math.max(1.1, strokeWidth() * 0.92)}
+            style={{ opacity: 0 }}
           />
         </svg>
       )}

@@ -78,6 +78,12 @@ export {
 
 export {
   BorderBeamCard,
+  BorderBeamCardHeader,
+  BorderBeamCardTitle,
+  BorderBeamCardDescription,
+  BorderBeamCardAction,
+  BorderBeamCardContent,
+  BorderBeamCardFooter,
   type BorderBeamCardProps,
 } from "./ui/border-beam-card";
 
