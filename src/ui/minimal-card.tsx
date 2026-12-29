@@ -9,8 +9,9 @@ export function MinimalCard(
   return (
     <div
       class={cn(
-        "rounded-[24px] bg-[hsl(var(--card))] p-2.5 shadow-soft transition-shadow duration-150 hover:shadow-soft-md",
-        "dark:bg-[hsl(var(--muted))]/65",
+        "rounded-[24px] bg-[hsl(var(--card))] p-2 no-underline transition-colors duration-150",
+        "shadow-[0px_1px_1px_0px_rgba(0,0,0,0.05),0px_1px_1px_0px_rgba(255,252,240,0.5)_inset,0px_0px_0px_1px_hsla(0,0%,100%,0.1)_inset,0px_0px_1px_0px_rgba(28,27,26,0.5),rgba(17,24,28,0.08)_0_0_0_1px,rgba(17,24,28,0.08)_0_1px_2px_-1px,rgba(17,24,28,0.04)_0_2px_4px]",
+        "dark:bg-[hsl(var(--muted))]/65 dark:shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_0_0_1px_rgba(255,255,255,0.03)_inset,0_0_0_1px_rgba(0,0,0,0.1),0_2px_2px_0_rgba(0,0,0,0.1),0_4px_4px_0_rgba(0,0,0,0.1),0_8px_8px_0_rgba(0,0,0,0.1)]",
         props.class,
       )}
       {...rest}
@@ -25,13 +26,23 @@ export function MinimalCardImage(
 ) {
   const rest = omit(props, "class", "src", "alt");
   return (
-    <div class="relative w-full overflow-hidden rounded-[16px] bg-[hsl(var(--muted))] shadow-soft-sm">
+    <div
+      class={cn(
+        "relative w-full overflow-hidden rounded-[20px] bg-[hsl(var(--muted))]",
+        "shadow-[0px_1px_1px_0px_rgba(0,0,0,0.05),0px_1px_1px_0px_rgba(255,252,240,0.5)_inset,0px_0px_0px_1px_hsla(0,0%,100%,0.1)_inset,0px_0px_1px_0px_rgba(28,27,26,0.5)]",
+        "dark:shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_0_0_1px_rgba(255,255,255,0.03)_inset,0_0_0_1px_rgba(0,0,0,0.1),0_2px_2px_0_rgba(0,0,0,0.1),0_4px_4px_0_rgba(0,0,0,0.1),0_8px_8px_0_rgba(0,0,0,0.1)]",
+      )}
+    >
       <img
         src={props.src}
         alt={props.alt}
-        class={cn("h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]", props.class)}
+        class={cn("h-full w-full rounded-[16px] object-cover transition-transform duration-300 group-hover:scale-[1.01]", props.class)}
         {...rest}
       />
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[16px]">
+        <div class="absolute inset-0 rounded-[16px] shadow-[0px_0px_0px_1px_rgba(0,0,0,.07),0px_0px_0px_3px_#fff,0px_0px_0px_4px_rgba(0,0,0,.08)] dark:shadow-[0px_0px_0px_1px_rgba(0,0,0,.07),0px_0px_0px_3px_rgba(100,100,100,0.3),0px_0px_0px_4px_rgba(0,0,0,.08)]" />
+        <div class="absolute inset-0 rounded-[16px] dark:shadow-[0px_1px_1px_0px_rgba(0,0,0,0.15),0px_1px_1px_0px_rgba(0,0,0,0.15)_inset,0px_0px_0px_1px_rgba(0,0,0,0.15)_inset,0px_0px_1px_0px_rgba(0,0,0,0.15)]" />
+      </div>
     </div>
   );
 }

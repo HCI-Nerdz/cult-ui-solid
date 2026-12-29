@@ -68,12 +68,23 @@ export {
 export {
   BgAnimateButton,
   type BgAnimateButtonProps,
+  type BgAnimateGradient,
 } from "./ui/bg-animate-button";
+
+export {
+  BorderBeamButton,
+  type BorderBeamButtonProps,
+} from "./ui/border-beam-button";
 
 export {
   BorderBeamCard,
   type BorderBeamCardProps,
 } from "./ui/border-beam-card";
+
+export {
+  OrganicPerimeterBeam,
+  type OrganicPerimeterBeamProps,
+} from "./ui/organic-perimeter-beam";
 
 export {
   HaloBadge,
