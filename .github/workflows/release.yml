@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SemVer X.Y.Z to release (tag vX.Y.Z must exist on remote)"
+        required: true
+
+permissions:
+  contents: write
+  id-token: write # npm trusted publishing (OIDC)
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "11"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Verify package version matches tag
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${RELEASE_TAG#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::package.json version ($PKG_VERSION) does not match tag ($TAG_VERSION)"
+            exit 1
+          fi
+
+      - name: Pack npm tarball
+        id: pack
+        run: |
+          FILE=$(npm pack --silent | tail -1)
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "@hci-nerdz/cult-ui-solid ${{ env.RELEASE_TAG }}"
+          files: ${{ steps.pack.outputs.file }}
+          generate_release_notes: true
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install current npm CLI (OIDC support)
+        run: npm install --global npm@11.19.1
+
+      - name: Check npm registry
+        id: npm
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          ESCAPED="${NAME//@/%40}"; ESCAPED="${ESCAPED//\//%2F}"
+          if curl --fail --silent --output /dev/null "https://registry.npmjs.org/${ESCAPED}/${VERSION}"; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # First publish requires creating the package once via `npm login && npm publish --access public`,
+      # then linking Trusted Publishing on npmjs.com (HCI-Nerdz/cult-ui-solid, release.yml).
+      - name: Publish to npm (OIDC Trusted Publishing)
+        if: steps.npm.outputs.publish == 'true'
+        continue-on-error: true
+        run: |
+          npm publish "${{ steps.pack.outputs.file }}" --access public --provenance

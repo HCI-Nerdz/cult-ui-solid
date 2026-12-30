@@ -1,5 +1,7 @@
 *
 !.gitignore
+!.github/
+!.github/**
 !LICENSE.md
 !README.md
 !package.json

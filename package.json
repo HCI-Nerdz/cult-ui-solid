@@ -8,6 +8,25 @@
     "type": "git",
     "url": "https://github.com/HCI-Nerdz/cult-ui-solid.git"
   },
+  "homepage": "https://github.com/HCI-Nerdz/cult-ui-solid#readme",
+  "bugs": {
+    "url": "https://github.com/HCI-Nerdz/cult-ui-solid/issues"
+  },
+  "keywords": [
+    "solidjs",
+    "solid-2",
+    "solidstart",
+    "cult-ui",
+    "kobalte",
+    "tailwind",
+    "ui-components"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": [
     "**/*.css"
   ],
