@@ -4,25 +4,31 @@ import { cn } from "../lib/utils";
 
 export interface TextureCardProps extends JSX.HTMLAttributes<HTMLDivElement> {
   class?: string;
+  innerClass?: string;
   children?: JSX.Element;
 }
 
 export function TextureCardStyled(props: TextureCardProps) {
-  const rest = omit(props, "class", "children");
+  const rest = omit(props, "class", "innerClass", "children");
   return (
     <div
       class={cn(
-        "rounded-[24px] border border-white/60 dark:border-white/10",
+        "flex flex-col rounded-[24px] border border-white/60 dark:border-white/10",
         "bg-gradient-to-b from-[hsl(var(--muted))] to-[hsl(var(--card))] shadow-soft",
         props.class,
       )}
       {...rest}
     >
       {/* Nested structure for tactile cult-ui bevel borders */}
-      <div class="rounded-[23px] border border-black/10 dark:border-black/60">
-        <div class="rounded-[22px] border border-white/50 dark:border-white/5">
-          <div class="rounded-[21px] border border-black/15 dark:border-black/50">
-            <div class="w-full rounded-[20px] border border-white/50 text-[hsl(var(--muted-foreground))] dark:border-white/10">
+      <div class="flex flex-auto flex-col rounded-[23px] border border-black/10 dark:border-black/60">
+        <div class="flex flex-auto flex-col rounded-[22px] border border-white/50 dark:border-white/5">
+          <div class="flex flex-auto flex-col rounded-[21px] border border-black/15 dark:border-black/50">
+            <div
+              class={cn(
+                "flex w-full flex-auto flex-col rounded-[20px] border border-white/50 text-[hsl(var(--muted-foreground))] dark:border-white/10",
+                props.innerClass,
+              )}
+            >
               {props.children}
             </div>
           </div>
@@ -33,19 +39,24 @@ export function TextureCardStyled(props: TextureCardProps) {
 }
 
 export function TextureCard(props: TextureCardProps) {
-  const rest = omit(props, "class", "children");
+  const rest = omit(props, "class", "innerClass", "children");
   return (
     <div
       class={cn(
-        "rounded-[var(--radius-panel,1.25rem)] border border-white/60 dark:border-[hsl(var(--border))]/40 shadow-soft",
+        "flex flex-col rounded-[var(--radius-panel,1.25rem)] border border-white/60 dark:border-[hsl(var(--border))]/40 shadow-soft",
         props.class,
       )}
       {...rest}
     >
-      <div class="rounded-[calc(var(--radius-panel,1.25rem)-1px)] border border-black/10 dark:border-black/55">
-        <div class="rounded-[calc(var(--radius-panel,1.25rem)-2px)] border border-white/50 dark:border-white/5">
-          <div class="rounded-[calc(var(--radius-panel,1.25rem)-3px)] border border-black/15 dark:border-black/45">
-            <div class="w-full rounded-[calc(var(--radius-panel,1.25rem)-4px)] border border-white/50 bg-gradient-to-b from-[hsl(var(--card))]/85 to-[hsl(var(--secondary))]/55 text-[hsl(var(--muted-foreground))] dark:border-white/10">
+      <div class="flex flex-auto flex-col rounded-[calc(var(--radius-panel,1.25rem)-1px)] border border-black/10 dark:border-black/55">
+        <div class="flex flex-auto flex-col rounded-[calc(var(--radius-panel,1.25rem)-2px)] border border-white/50 dark:border-white/5">
+          <div class="flex flex-auto flex-col rounded-[calc(var(--radius-panel,1.25rem)-3px)] border border-black/15 dark:border-black/45">
+            <div
+              class={cn(
+                "flex w-full flex-auto flex-col rounded-[calc(var(--radius-panel,1.25rem)-4px)] border border-white/50 bg-gradient-to-b from-[hsl(var(--card))]/85 to-[hsl(var(--secondary))]/55 text-[hsl(var(--muted-foreground))] dark:border-white/10",
+                props.innerClass,
+              )}
+            >
               {props.children}
             </div>
           </div>

@@ -1,6 +1,6 @@
 {
   "name": "@hci-nerdz/cult-ui-solid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "Faithful SolidJS 2.0 + Kobalte + Tailwind CSS v4 port of Cult UI (nolly-studio/cult-ui) — tactile, animated components for design engineers.",

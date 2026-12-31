@@ -60,9 +60,9 @@ export function BorderBeamCard(props: BorderBeamCardProps) {
       </div>
       <OrganicPerimeterBeam
         radius={radius()}
-        durationSec={props.durationSec ?? 8.5}
+        durationSec={props.durationSec ?? 15}
         color={beamColor()}
-        strokeWidth={1.75}
+        strokeWidth={1.35}
         inset={0.9}
         active={props.active}
         class="z-20"

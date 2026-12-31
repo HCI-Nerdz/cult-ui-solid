@@ -81,9 +81,9 @@ export function BorderBeamButton<T extends ValidComponent = "button">(
       </span>
       <OrganicPerimeterBeam
         radius={12}
-        durationSec={props.durationSec ?? 5.6}
+        durationSec={props.durationSec ?? 11}
         color={beamColor()}
-        strokeWidth={1.6}
+        strokeWidth={1.25}
         inset={0.75}
         hovered={hovered}
         active={props.active}

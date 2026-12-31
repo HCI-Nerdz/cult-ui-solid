@@ -86,10 +86,10 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
 
   const radius = () => props.radius ?? 16;
   const inset = () => props.inset ?? 1;
-  const strokeWidth = () => props.strokeWidth ?? 1.6;
+  const strokeWidth = () => props.strokeWidth ?? 1.35;
   const primaryColor = () => props.color ?? "hsl(var(--accent-signal, 186 64% 38%))";
   const coreColor = () =>
-    props.secondaryColor ?? `color-mix(in srgb, ${primaryColor()} 42%, white)`;
+    props.secondaryColor ?? `color-mix(in srgb, ${primaryColor()} 68%, white)`;
   const isActive = () =>
     typeof props.active === "function" ? props.active() : props.active !== false;
 
@@ -122,33 +122,33 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
     const paint = (timeSec: number, reduced: boolean) => {
       if (P <= 2) return;
       const r = clampedR();
-      const hoverBoost = props.hovered?.() ? 1.16 : 1.0;
-      const hoverOpacityMul = props.hovered?.() ? 1.14 : 1.0;
+      const hoverBoost = props.hovered?.() ? 1.08 : 1.0;
+      const hoverOpacityMul = props.hovered?.() ? 1.18 : 1.0;
 
       if (reduced) {
         s = Lx > 0 ? Lx * 0.5 : P * 0.25;
         const staticLen = Math.min(Lx > 0 ? Lx * 0.45 : P * 0.16, P * 0.16);
-        applyDash(auraRef, Math.min(P * 0.52, staticLen * 1.32), 0.34);
-        applyDash(bodyRef, staticLen, 0.82);
-        applyDash(coreRef, Math.max(8, staticLen * 0.44), 0.90);
+        applyDash(auraRef, Math.min(P * 0.38, staticLen * 1.24), 0.14);
+        applyDash(bodyRef, staticLen, 0.54);
+        applyDash(coreRef, Math.max(8, staticLen * 0.42), 0.38);
         return;
       }
 
       const m = midEdgeFactor(s, P, Lx, Ly, Lc);
       const breath =
-        0.5 + 0.5 * (0.64 * Math.sin(timeSec * 0.91 + seed) + 0.36 * Math.sin(timeSec * 1.49 + seed * 1.7));
-      const minLen = Math.max(12, Math.min(P * 0.05, r * 1.35 + 8));
-      const maxLen = Math.min(P * 0.30, Math.max(Lx, Ly) * 0.66 + minLen);
+        0.5 + 0.5 * (0.65 * Math.sin(timeSec * 0.32 + seed) + 0.35 * Math.sin(timeSec * 0.52 + seed * 1.7));
+      const minLen = Math.max(18, Math.min(P * 0.12, r * 1.6 + 14));
+      const maxLen = Math.min(P * 0.24, Math.max(minLen * 1.32, Math.max(Lx, Ly) * 0.4 + minLen * 0.55));
       const bodyLen = Math.min(
-        P * 0.45,
-        (minLen + (maxLen - minLen) * m * (0.82 + 0.24 * breath)) * hoverBoost,
+        P * 0.32,
+        (minLen + (maxLen - minLen) * m * (0.94 + 0.08 * breath)) * hoverBoost,
       );
-      const auraLen = Math.min(P * 0.52, bodyLen * 1.32);
-      const coreLen = Math.max(8, bodyLen * 0.44);
+      const auraLen = Math.min(P * 0.38, bodyLen * 1.24);
+      const coreLen = Math.max(8, bodyLen * 0.42);
 
-      applyDash(auraRef, auraLen, (0.22 + 0.24 * m) * hoverOpacityMul);
-      applyDash(bodyRef, bodyLen, (0.66 + 0.30 * m) * hoverOpacityMul);
-      applyDash(coreRef, coreLen, (0.74 + 0.26 * m) * hoverOpacityMul);
+      applyDash(auraRef, auraLen, (0.10 + 0.08 * m) * hoverOpacityMul);
+      applyDash(bodyRef, bodyLen, (0.46 + 0.16 * m) * hoverOpacityMul);
+      applyDash(coreRef, coreLen, (0.34 + 0.14 * m) * hoverOpacityMul);
     };
 
     const recalcPerimeter = (w: number, h: number) => {
@@ -203,9 +203,9 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
         return;
       }
       if (!isActive()) return;
-      const durationSec = Math.max(1.2, props.durationSec ?? 7.5);
+      const durationSec = Math.max(1.2, props.durationSec ?? 14);
       const m = midEdgeFactor(s, P, Lx, Ly, Lc);
-      const speedMul = 0.62 + 0.56 * m + 0.14 * Math.sin(timeSec * 1.13 + seed * 0.8);
+      const speedMul = 0.9 + 0.14 * m + 0.03 * Math.sin(timeSec * 0.42 + seed * 0.8);
       s = (s + (P / durationSec) * speedMul * dt) % P;
       paint(timeSec, false);
     });
@@ -257,8 +257,8 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
             rx={clampedR()}
             ry={clampedR()}
             stroke={primaryColor()}
-            stroke-width={strokeWidth() * 3.1}
-            style={{ filter: "blur(4.5px)", opacity: 0 }}
+            stroke-width={strokeWidth() * 2.1}
+            style={{ filter: "blur(2.5px)", opacity: 0 }}
           />
           <rect
             ref={bodyRef}
@@ -271,7 +271,7 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
             rx={clampedR()}
             ry={clampedR()}
             stroke={primaryColor()}
-            stroke-width={strokeWidth() * 1.28}
+            stroke-width={strokeWidth() * 1.08}
             style={{ opacity: 0 }}
           />
           <rect
@@ -285,7 +285,7 @@ export function OrganicPerimeterBeam(props: OrganicPerimeterBeamProps) {
             rx={clampedR()}
             ry={clampedR()}
             stroke={coreColor()}
-            stroke-width={Math.max(1.1, strokeWidth() * 0.92)}
+            stroke-width={Math.max(0.85, strokeWidth() * 0.72)}
             style={{ opacity: 0 }}
           />
         </svg>
